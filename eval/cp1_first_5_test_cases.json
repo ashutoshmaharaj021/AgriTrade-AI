@@ -1,0 +1,124 @@
+[
+  {
+    "id": "CP1-01",
+    "name": "Provided onion scenario - known gross values",
+    "input": {
+      "crop": "onion",
+      "quantity": {
+        "value": 12,
+        "unit": "tonne"
+      },
+      "offers": [
+        {
+          "name": "Mandi A",
+          "price": {
+            "value": 1850,
+            "unit": "INR/quintal"
+          },
+          "grading_deduction_percent": 0
+        },
+        {
+          "name": "Buyer",
+          "price": {
+            "value": 19,
+            "unit": "INR/kg"
+          },
+          "grading_deduction_percent": 5
+        },
+        {
+          "name": "Mandi B",
+          "price": {
+            "value": 2050,
+            "unit": "INR/quintal"
+          },
+          "grading_deduction_percent": 0
+        }
+      ]
+    },
+    "expected": {
+      "quantity_quintal": 120,
+      "normalised_prices_inr_per_quintal": [
+        1850,
+        1900,
+        2050
+      ],
+      "gross_before_deductions_inr": [
+        222000,
+        228000,
+        246000
+      ],
+      "buyer_grading_loss_inr": 11400,
+      "buyer_after_grading_inr": 216600,
+      "final_net_comparison": "incomplete_until_applicable_costs_are_known"
+    }
+  },
+  {
+    "id": "CP1-02",
+    "name": "Convert price quoted per kilogram",
+    "input": {
+      "price": {
+        "value": 21,
+        "unit": "INR/kg"
+      }
+    },
+    "expected": {
+      "normalised_price_inr_per_quintal": 2100
+    }
+  },
+  {
+    "id": "CP1-03",
+    "name": "Convert price quoted per tonne",
+    "input": {
+      "price": {
+        "value": 21000,
+        "unit": "INR/tonne"
+      }
+    },
+    "expected": {
+      "normalised_price_inr_per_quintal": 2100
+    }
+  },
+  {
+    "id": "CP1-04",
+    "name": "Missing transport cost must not be treated as zero",
+    "input": {
+      "price": {
+        "value": 2050,
+        "unit": "INR/quintal"
+      },
+      "transport_cost_inr": null,
+      "commission_inr": null
+    },
+    "expected": {
+      "status": "incomplete",
+      "missing_fields": [
+        "transport_cost_inr",
+        "commission_inr"
+      ],
+      "net_realisation_inr": null,
+      "winner_declaration": "not_allowed"
+    }
+  },
+  {
+    "id": "CP1-05",
+    "name": "Grading deduction applied exactly once",
+    "input": {
+      "quantity": {
+        "value": 120,
+        "unit": "quintal"
+      },
+      "price": {
+        "value": 1900,
+        "unit": "INR/quintal"
+      },
+      "grading_deduction_percent": 5,
+      "other_costs_inr": 0
+    },
+    "expected": {
+      "gross_inr": 228000,
+      "grading_loss_inr": 11400,
+      "after_grading_inr": 216600,
+      "deduction_applied_once": true
+    }
+  }
+]

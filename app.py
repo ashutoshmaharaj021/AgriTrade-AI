@@ -1,3 +1,9 @@
+import os
+import tempfile
+
+from backend.quote_service import process_quotation
+
+
 import streamlit as st
 import pandas as pd
 
@@ -31,10 +37,83 @@ st.divider()
 
 st.header("📷 Upload Buyer Quotation")
 
+st.header("📄 AI Quotation Extraction")
+
 uploaded_quote = st.file_uploader(
     "Upload a buyer quotation or receipt",
     type=["jpg", "jpeg", "png"]
 )
+
+if uploaded_quote is not None:
+
+    st.image(
+        uploaded_quote,
+        caption="Uploaded Quotation",
+        use_container_width=True
+    )
+
+    if st.button("Extract Quotation Details"):
+
+        temp_path = None
+
+        try:
+            # Create a temporary image file.
+            with tempfile.NamedTemporaryFile(
+                delete=False,
+                suffix=os.path.splitext(uploaded_quote.name)[1]
+            ) as temp_file:
+
+                temp_file.write(uploaded_quote.getvalue())
+                temp_path = temp_file.name
+
+            # Process quotation using our AI pipeline.
+            with st.spinner("AI is extracting quotation details..."):
+
+                quote = process_quotation(temp_path)
+
+                st.session_state.extracted_quote = quote.model_dump()
+
+            st.success("Quotation extracted successfully!")
+
+        except Exception as error:
+
+            st.error(f"Quotation processing failed: {error}")
+
+        finally:
+
+            # Delete temporary file.
+            if temp_path and os.path.exists(temp_path):
+                os.remove(temp_path)
+
+
+# Display extracted quotation details.
+if "extracted_quote" in st.session_state:
+
+    st.subheader("Extracted Quotation Details")
+
+    quote_data = st.session_state.extracted_quote
+
+    st.write("**Buyer:**", quote_data.get("buyer_name"))
+    st.write("**Crop:**", quote_data.get("crop"))
+    st.write("**Price:**", quote_data.get("price"))
+    st.write("**Price Unit:**", quote_data.get("price_unit"))
+    st.write(
+        "**Grading Deduction:**",
+        quote_data.get("grading_deduction_percent"),
+        "%"
+    )
+
+    st.write("**Commission:**", quote_data.get("commission_inr"))
+    st.write("**Transport:**", quote_data.get("transport_inr"))
+    st.write(
+        "**Loading/Unloading:**",
+        quote_data.get("loading_unloading_inr")
+    )
+    st.write("**Other Costs:**", quote_data.get("other_costs_inr"))
+
+    st.info(
+        "Please verify all extracted values against the original quotation."
+    )
 
 if uploaded_quote is not None:
 

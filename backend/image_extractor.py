@@ -21,9 +21,7 @@ def extract_quote(image_path):
 
     # Read and encode image
     with open(image_path, "rb") as image_file:
-        image_data = base64.b64encode(
-            image_file.read()
-        ).decode("utf-8")
+        image_data = base64.b64encode(image_file.read()).decode("utf-8")
 
     # Prepare extraction instructions
     prompt = """
@@ -51,6 +49,24 @@ loading_unloading_unit
 other_costs_amount
 other_costs_unit
 
+Commission extraction rules:
+
+1. If commission is expressed as a percentage,
+   extract the numeric percentage as commission_amount
+   and set commission_unit to "percent".
+
+2. If commission is a fixed rupee amount,
+   use commission_unit = "inr".
+
+3. If commission is charged per kilogram,
+   use commission_unit = "inr_per_kg".
+
+4. If commission is charged per quintal,
+   use commission_unit = "inr_per_quintal".
+
+5. Never convert percentages into rupee amounts.
+   Never invent missing commission information.
+
 Rules:
 - Never invent missing values.
 - Return null for missing information.
@@ -61,26 +77,19 @@ Rules:
 
     # Send image to Nexus
     response = client.chat.completions.create(
-
         model="gpt-5-nano",
-
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": prompt
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:{mime_type};base64,{image_data}"
-                        }
-                    }
-                ]
-            }
-        ]
-    )
+        messages=[{
+            "role":
+            "user",
+            "content": [{
+                "type": "text",
+                "text": prompt
+            }, {
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:{mime_type};base64,{image_data}"
+                }
+            }]
+        }])
 
     return response.choices[0].message.content

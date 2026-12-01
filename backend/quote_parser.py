@@ -24,11 +24,10 @@ class ExtractedQuote(BaseModel):
         ge=0,
         le=100
     )
-
     commission_amount: Optional[Decimal] = Field(default=None, ge=0)
-    commission_unit: Optional[Literal[
-        "inr", "inr_per_kg", "inr_per_quintal"
-    ]] = None
+    commission_unit: Optional[
+    Literal["inr", "inr_per_kg", "inr_per_quintal", "percent"]
+] = None
 
     transport_amount: Optional[Decimal] = Field(default=None, ge=0)
     transport_unit: Optional[Literal[

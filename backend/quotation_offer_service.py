@@ -1,5 +1,11 @@
+from decimal import Decimal
+
 from backend.data_models import OfferInput, SourceReference
 from backend.expense_converter import convert_expense_to_total
+from backend.unit_converter import (
+    convert_price_to_quintal,
+    convert_quantity_to_quintal
+)
 
 
 def quotation_to_offer(
@@ -13,10 +19,26 @@ def quotation_to_offer(
     other_costs_manual=None
 ):
 
+    quantity = Decimal(str(quantity))
+
+    # Calculate gross realisation using Python.
+    quantity_quintal = convert_quantity_to_quintal(
+        quantity,
+        quantity_unit
+    )
+
+    price_per_quintal = convert_price_to_quintal(
+        quote.price,
+        quote.price_unit
+    )
+
+    gross_realisation = quantity_quintal * price_per_quintal
+
+    # Convert normal fixed expenses into total rupee amounts.
     def get_expense(amount, unit, manual_value):
 
         if manual_value is not None:
-            return manual_value
+            return Decimal(str(manual_value))
 
         if amount is None:
             return None
@@ -33,11 +55,32 @@ def quotation_to_offer(
             quantity_unit
         )
 
-    commission = get_expense(
-        quote.commission_amount,
-        quote.commission_unit,
-        commission_manual
-    )
+    # Handle percentage-based commission separately.
+    def get_commission():
+
+        if commission_manual is not None:
+            return Decimal(str(commission_manual))
+
+        if quote.commission_amount is None:
+            return None
+
+        if quote.commission_unit == "percent":
+
+            percentage = Decimal(str(quote.commission_amount))
+
+            return (
+                gross_realisation
+                * percentage
+                / Decimal("100")
+            )
+
+        return get_expense(
+            quote.commission_amount,
+            quote.commission_unit,
+            None
+        )
+
+    commission = get_commission()
 
     transport = get_expense(
         quote.transport_amount,
@@ -51,25 +94,31 @@ def quotation_to_offer(
         loading_manual
     )
 
-    other = get_expense(
+    other_costs = get_expense(
         quote.other_costs_amount,
         quote.other_costs_unit,
         other_costs_manual
     )
 
+    # Create the final selling offer.
     offer = OfferInput(
         offer_id=offer_id,
         offer_name=quote.buyer_name or "Unknown Buyer",
         crop=quote.crop or "Unknown Crop",
+
         quantity=quantity,
         quantity_unit=quantity_unit,
+
         price=quote.price,
         price_unit=quote.price_unit,
+
         grading_deduction_percent=quote.grading_deduction_percent,
+
         commission_inr=commission,
         transport_inr=transport,
         loading_unloading_inr=loading,
-        other_costs_inr=other,
+        other_costs_inr=other_costs,
+
         sources={
             "quotation": SourceReference(
                 source_type="image",

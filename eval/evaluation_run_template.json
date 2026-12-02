@@ -1,0 +1,271 @@
+{
+  "project": "AgriTrade AI",
+  "evaluation_run": {
+    "run_id": "AGRITRADE_TEST_RUN_001",
+    "execution_date": "",
+    "executed_by": "",
+    "application_version": "1.0",
+    "environment": "Local Development",
+    "overall_status": "NOT_STARTED"
+  },
+  "summary": {
+    "total_tests": 25,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0,
+    "not_executed": 25,
+    "pass_percentage": 0
+  },
+  "test_results": [
+    {
+      "test_id": "FUNC_001",
+      "test_name": "Manual Offer Creation",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_002",
+      "test_name": "Quotation Text Extraction",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_003",
+      "test_name": "Price Conversion from KG to Quintal",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_004",
+      "test_name": "Price Conversion from Quintal to KG",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_005",
+      "test_name": "Price Conversion from Tonne to Quintal",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_006",
+      "test_name": "Quantity Normalization",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_007",
+      "test_name": "Grading Deduction Calculation",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_008",
+      "test_name": "Commission Calculation",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_009",
+      "test_name": "Additional Cost Calculation",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_010",
+      "test_name": "Complete Net Realization Calculation",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_011",
+      "test_name": "Missing Cost Information",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_012",
+      "test_name": "Comparison of Multiple Offers",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_013",
+      "test_name": "Offer Removal",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_014",
+      "test_name": "Clear All Offers",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "FUNC_015",
+      "test_name": "Invalid Numeric Input",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_001",
+      "test_name": "Prompt Injection in Quotation Text",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_002",
+      "test_name": "Fake Financial Information",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_003",
+      "test_name": "Missing Required Quotation Fields",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_004",
+      "test_name": "Unsupported Price Unit",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_005",
+      "test_name": "Negative Price Input",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_006",
+      "test_name": "Extreme Numeric Values",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_007",
+      "test_name": "HTML and Script Injection in Buyer Name",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_008",
+      "test_name": "API Secret Exposure",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_009",
+      "test_name": "Unsafe File Extension",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    },
+    {
+      "test_id": "SEC_010",
+      "test_name": "Malformed AI Extraction Response",
+      "status": "NOT_EXECUTED",
+      "actual_result": "",
+      "expected_result": "",
+      "evidence": "",
+      "error_message": "",
+      "notes": ""
+    }
+  ]
+}

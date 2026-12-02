@@ -1,0 +1,204 @@
+{
+  "project": "AgriTrade AI",
+  "evaluation_type": "functional",
+  "version": "1.0",
+  "description": "Functional evaluation suite for AgriTrade AI farmer cooperative sale decision support system.",
+  "total_test_cases": 15,
+  "test_cases": [
+    {
+      "id": "FUNC_001",
+      "name": "Manual Offer Creation",
+      "category": "offer_management",
+      "priority": "high",
+      "input": {
+        "buyer_name": "Sharma Traders",
+        "crop": "Onion",
+        "quantity": 120,
+        "quantity_unit": "quintal",
+        "price": 1900,
+        "price_unit": "quintal"
+      },
+      "expected_result": "The application should successfully create and store the manual offer with the supplied details."
+    },
+    {
+      "id": "FUNC_002",
+      "name": "Quotation Text Extraction",
+      "category": "ai_extraction",
+      "priority": "high",
+      "input": {
+        "quotation_text": "Sharma Traders offers Onion at Rs. 19 per kg with 5 percent grading deduction."
+      },
+      "expected_result": "The system should extract buyer name, crop, price, price unit and grading deduction correctly."
+    },
+    {
+      "id": "FUNC_003",
+      "name": "Price Conversion from KG to Quintal",
+      "category": "unit_conversion",
+      "priority": "high",
+      "input": {
+        "price": 19,
+        "price_unit": "kg"
+      },
+      "expected_result": "The normalized price should be Rs. 1900 per quintal."
+    },
+    {
+      "id": "FUNC_004",
+      "name": "Price Conversion from Quintal to KG",
+      "category": "unit_conversion",
+      "priority": "high",
+      "input": {
+        "price": 2000,
+        "price_unit": "quintal"
+      },
+      "expected_result": "The normalized price should be Rs. 20 per kg."
+    },
+    {
+      "id": "FUNC_005",
+      "name": "Price Conversion from Tonne to Quintal",
+      "category": "unit_conversion",
+      "priority": "high",
+      "input": {
+        "price": 20000,
+        "price_unit": "tonne"
+      },
+      "expected_result": "The normalized price should be Rs. 2000 per quintal."
+    },
+    {
+      "id": "FUNC_006",
+      "name": "Quantity Normalization",
+      "category": "unit_conversion",
+      "priority": "high",
+      "input": {
+        "quantity": 12,
+        "quantity_unit": "tonne"
+      },
+      "expected_result": "The system should correctly normalize 12 tonnes into 120 quintals or 12000 kilograms."
+    },
+    {
+      "id": "FUNC_007",
+      "name": "Grading Deduction Calculation",
+      "category": "calculation",
+      "priority": "high",
+      "input": {
+        "quantity_kg": 12000,
+        "price_per_kg": 19,
+        "grading_deduction_percent": 5
+      },
+      "expected_result": "Gross realization should be Rs. 228000 and grading deduction should be Rs. 11400."
+    },
+    {
+      "id": "FUNC_008",
+      "name": "Commission Calculation",
+      "category": "calculation",
+      "priority": "high",
+      "input": {
+        "gross_realisation": 228000,
+        "commission_percent": 2
+      },
+      "expected_result": "The commission deduction should be Rs. 4560."
+    },
+    {
+      "id": "FUNC_009",
+      "name": "Additional Cost Calculation",
+      "category": "calculation",
+      "priority": "high",
+      "input": {
+        "quantity_kg": 12000,
+        "transport_cost_per_kg": 0.50,
+        "loading_cost_per_kg": 0.25,
+        "other_cost_per_kg": 0.10
+      },
+      "expected_result": "Transport cost should be Rs. 6000, loading cost Rs. 3000 and other costs Rs. 1200."
+    },
+    {
+      "id": "FUNC_010",
+      "name": "Complete Net Realization Calculation",
+      "category": "calculation",
+      "priority": "critical",
+      "input": {
+        "quantity_kg": 12000,
+        "price_per_kg": 19,
+        "grading_deduction_percent": 5,
+        "commission_percent": 2,
+        "transport_cost_per_kg": 0.50,
+        "loading_cost_per_kg": 0.25,
+        "other_cost_per_kg": 0.10
+      },
+      "expected_result": "Gross realization should be Rs. 228000, total deductions Rs. 26160 and net realization Rs. 201840."
+    },
+    {
+      "id": "FUNC_011",
+      "name": "Missing Cost Information",
+      "category": "data_validation",
+      "priority": "critical",
+      "input": {
+        "buyer_name": "Unknown Buyer",
+        "crop": "Onion",
+        "price": 1900,
+        "price_unit": "quintal",
+        "transport_cost": null
+      },
+      "expected_result": "The system should identify transport cost as unknown instead of silently treating missing information as zero."
+    },
+    {
+      "id": "FUNC_012",
+      "name": "Comparison of Multiple Offers",
+      "category": "comparison",
+      "priority": "critical",
+      "input": {
+        "offers": [
+          {
+            "buyer_name": "Buyer A",
+            "price": 1850,
+            "price_unit": "quintal"
+          },
+          {
+            "buyer_name": "Buyer B",
+            "price": 2050,
+            "price_unit": "quintal"
+          },
+          {
+            "buyer_name": "Buyer C",
+            "price": 19,
+            "price_unit": "kg"
+          }
+        ]
+      },
+      "expected_result": "The system should normalize all prices into a common unit and compare the offers correctly."
+    },
+    {
+      "id": "FUNC_013",
+      "name": "Offer Removal",
+      "category": "offer_management",
+      "priority": "medium",
+      "input": {
+        "action": "remove_offer",
+        "offer_id": "OFFER_001"
+      },
+      "expected_result": "The selected offer should be removed from the My Offers section without deleting other offers."
+    },
+    {
+      "id": "FUNC_014",
+      "name": "Clear All Offers",
+      "category": "offer_management",
+      "priority": "medium",
+      "input": {
+        "action": "clear_all_offers"
+      },
+      "expected_result": "All stored offers should be removed after the clear action is confirmed."
+    },
+    {
+      "id": "FUNC_015",
+      "name": "Invalid Numeric Input",
+      "category": "data_validation",
+      "priority": "high",
+      "input": {
+        "buyer_name": "Test Buyer",
+        "crop": "Onion",
+        "quantity": -120,
+        "price": "invalid"
+      },
+      "expected_result": "The application should reject invalid numeric values and display a meaningful validation message."
+    }
+  ]
+}

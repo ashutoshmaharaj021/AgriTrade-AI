@@ -787,8 +787,10 @@ elif page == "Add Offers":
                         st.session_state.offers.append(new_offer)
                         st.session_state.extracted_quote = None
                         st.session_state.comparison_result = None
+                        st.session_state.page_nav = "My Offers"
                         st.success(f"{buyer_name}'s quotation was added successfully.")
                         st.rerun()
+
                     except Exception as error:
                         st.error(f"Unable to add quotation: {error}")
 
@@ -870,6 +872,8 @@ elif page == "Add Offers":
                     )
                     st.session_state.offers.append(new_offer)
                     st.session_state.comparison_result = None
+                    st.session_state.page_nav = "My Offers"
+                    
                     st.success(f"{offer_name} was added successfully.")
                     st.rerun()
                 except Exception as error:

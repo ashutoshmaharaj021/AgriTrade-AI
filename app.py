@@ -2,6 +2,8 @@ import os
 import tempfile
 from decimal import Decimal, InvalidOperation
 
+import altair as alt
+
 import pandas as pd
 import streamlit as st
 
@@ -481,6 +483,7 @@ if page == "Dashboard":
     if result:
         incomplete_count = len(result.get("incomplete_offers", []))
         best = result.get("best_option")
+        ranked = result.get("ranked_offers", [])
         if best:
             best_name = best.get("offer_name", "Available")
             best_amount = money(best.get("net_realisation"))
@@ -872,29 +875,47 @@ elif page == "Compare & Decide":
         st.info("Add at least two offers before running a comparison.")
     else:
         st.markdown(f"**Ready to compare {len(st.session_state.offers)} offers.**")
-        if st.button("⚖️ Calculate and compare offers", type="primary", use_container_width=True):
+        if st.button(
+            "⚖️ Calculate and compare offers",
+            type="primary",
+            use_container_width=True,
+        ):
             try:
                 with st.spinner("Calculating net realisation for each offer..."):
-                    st.session_state.comparison_result = compare_all_offers(st.session_state.offers)
+                    st.session_state.comparison_result = compare_all_offers(
+                        st.session_state.offers
+                    )
             except Exception as error:
                 st.session_state.comparison_result = None
                 st.error(f"Comparison failed: {error}")
 
     result = st.session_state.comparison_result
+
     if result:
         st.markdown("---")
         status = result.get("comparison_status", "unknown").upper()
-        if result.get("incomplete_offers"):
-            st.warning(f"Comparison status: {status}. Some offers have missing information, so a final winner cannot be declared.")
+        incomplete = result.get("incomplete_offers", [])
+
+        if incomplete:
+            st.warning(
+                f"Comparison status: {status}. Some offers have missing information, "
+                "so a final winner cannot be declared."
+            )
         else:
-            st.success(f"Comparison status: {status}. All offers contain the information required by the decision engine.")
+            st.success(
+                f"Comparison status: {status}. All offers contain the information "
+                "required by the decision engine."
+            )
 
         best = result.get("best_option")
+
         if best:
             st.markdown(
                 f"""
                 <div class="hero">
-                    <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#d4eadb;font-weight:700;">Best option based on entered costs</div>
+                    <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#d4eadb;font-weight:700;">
+                        Best option based on entered costs
+                    </div>
                     <h2>{best.get('offer_name', 'Best available offer')}</h2>
                     <p>Net realisation: <strong>{money(best.get('net_realisation'))}</strong></p>
                 </div>
@@ -903,42 +924,104 @@ elif page == "Compare & Decide":
             )
 
         ranked = result.get("ranked_offers", [])
+
         if ranked:
             st.markdown("#### Net realisation comparison")
+
             comparison_rows = []
-            for offer in ranked:
+            chart_rows = []
+
+            for index, offer in enumerate(ranked):
+                buyer_name = offer.get("offer_name") or "Unknown buyer"
+                net_value = offer.get("net_realisation")
+
                 comparison_rows.append(
                     {
-                        "Buyer / Mandi": offer.get("offer_name"),
+                        "Buyer / Mandi": buyer_name,
                         "Gross realisation": money(offer.get("gross_realisation")),
                         "Grading loss": money(offer.get("grading_loss")),
                         "Total deductions": money(offer.get("total_deductions")),
-                        "Net realisation": money(offer.get("net_realisation")),
+                        "Net realisation": money(net_value),
                     }
                 )
-            st.dataframe(pd.DataFrame(comparison_rows), use_container_width=True, hide_index=True)
 
-            chart_rows = [
-                {
-                    "Buyer / Mandi": offer.get("offer_name"),
-                    "Net realisation (₹)": float(offer.get("net_realisation") or 0),
-                }
-                for offer in ranked
-            ]
+                if net_value is not None:
+                    chart_rows.append(
+                        {
+                            "Offer": f"{buyer_name} (Offer {index + 1})",
+                            "Net Realisation": float(Decimal(str(net_value))),
+                        }
+                    )
+
+            st.dataframe(
+                pd.DataFrame(comparison_rows),
+                use_container_width=True,
+                hide_index=True,
+            )
+
             if chart_rows:
-                st.markdown("#### Visual comparison")
-                chart_df = pd.DataFrame(chart_rows).set_index("Buyer / Mandi")
-                st.bar_chart(chart_df)
+                st.markdown("#### Net realisation at a glance")
 
-        incomplete = result.get("incomplete_offers", [])
+                chart_df = pd.DataFrame(chart_rows)
+
+                chart = (
+                    alt.Chart(chart_df)
+                    .mark_bar(
+                        cornerRadiusEnd=8,
+                        height=32,
+                        color="#287548",
+                    )
+                    .encode(
+                        x=alt.X(
+                            "Net Realisation:Q",
+                            title="Net realisation (₹)",
+                            axis=alt.Axis(format=",.0f"),
+                        ),
+                        y=alt.Y(
+                            "Offer:N",
+                            sort="-x",
+                            title=None,
+                        ),
+                        tooltip=[
+                            alt.Tooltip("Offer:N", title="Buyer / Mandi"),
+                            alt.Tooltip(
+                                "Net Realisation:Q",
+                                title="Net realisation",
+                                format=",.2f",
+                            ),
+                        ],
+                    )
+                    .properties(height=max(180, len(chart_rows) * 65))
+                    .configure_view(strokeOpacity=0)
+                    .configure_axis(
+                        labelColor="#52665a",
+                        titleColor="#315c42",
+                        gridColor="#e8eee8",
+                    )
+                )
+
+                st.altair_chart(chart, use_container_width=True)
+            else:
+                st.info("No net realisation values are available to plot.")
+        else:
+            st.info("No ranked offers are available for visualisation.")
+
         if incomplete:
             st.markdown("#### Information still required")
             for offer in incomplete:
                 missing = ", ".join(offer.get("missing_fields", [])) or "Some required values"
-                st.error(f"**{offer.get('offer_name', 'Offer')}** — Missing: {missing}")
-            st.caption("Enter the missing costs or grading information before treating any option as the final recommendation.")
+                st.error(
+                    f"**{offer.get('offer_name', 'Offer')}** — Missing: {missing}"
+                )
+            st.caption(
+                "Enter the missing costs or grading information before treating "
+                "any option as the final recommendation."
+            )
         elif not best:
-            st.info("The comparison did not return a final best option. Review the offer data and try again.")
+            st.info(
+                "The comparison did not return a final best option. "
+                "Review the offer data and try again."
+            )
 
 
 # ============================================================

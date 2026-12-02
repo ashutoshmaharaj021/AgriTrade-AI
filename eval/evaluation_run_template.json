@@ -1,3 +1,4 @@
+//this file contains the evaluation run template for the AgriTrade AI system. It includes metadata about the evaluation run, a summary of test results, and a list of individual test cases with their respective details such as ID, name, status, actual result, expected result, evidence, error message, and notes. The template is designed to facilitate the execution and tracking of functional and security evaluations for the system.
 {
   "project": "AgriTrade AI",
   "evaluation_run": {

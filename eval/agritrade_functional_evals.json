@@ -1,4 +1,3 @@
-/*these are the test cases for the functional evaluation of the AgriTrade AI system. Each test case includes an ID, name, category, priority, input data, and the expected result. The test cases cover various functionalities such as offer management, AI extraction, unit conversion, calculation, data validation, and comparison of multiple offers.*/
 {
   "project": "AgriTrade AI",
   "evaluation_type": "functional",

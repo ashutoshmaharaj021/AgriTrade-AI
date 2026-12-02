@@ -17,79 +17,173 @@ def extract_quote(image_path):
     mime_type, _ = mimetypes.guess_type(str(image_path))
 
     if mime_type not in ["image/jpeg", "image/png"]:
-        raise ValueError("Only JPG, JPEG and PNG images are supported.")
+        raise ValueError(
+            "Only JPG, JPEG and PNG images are supported."
+        )
 
     # Read and encode image
     with open(image_path, "rb") as image_file:
-        image_data = base64.b64encode(image_file.read()).decode("utf-8")
+        image_data = base64.b64encode(
+            image_file.read()
+        ).decode("utf-8")
 
-    # Prepare extraction instructions
+    # Extraction instructions
     prompt = """
-    You are an agricultural quotation data extraction assistant.
+You are an agricultural quotation data extraction assistant.
 
-    Extract all expenses with their original units.
+Read the uploaded quotation image carefully.
 
-For each expense, return two fields:
-1. The numeric amount.
-2. The unit.
+Extract the following information:
 
-Allowed expense units:
-- inr: Total expense in rupees.
-- inr_per_kg: Expense per kilogram.
-- inr_per_quintal: Expense per quintal.
+1. buyer_name
+2. crop
+3. price
+4. price_unit
+5. grading_deduction_percent
 
-Required expense fields:
+6. commission_amount
+7. commission_unit
 
-commission_amount
-commission_unit
-transport_amount
-transport_unit
-loading_unloading_amount
-loading_unloading_unit
-other_costs_amount
-other_costs_unit
+8. transport_amount
+9. transport_unit
 
-Commission extraction rules:
+10. loading_unloading_amount
+11. loading_unloading_unit
 
-1. If commission is expressed as a percentage,
-   extract the numeric percentage as commission_amount
-   and set commission_unit to "percent".
+12. other_costs_amount
+13. other_costs_unit
 
-2. If commission is a fixed rupee amount,
-   use commission_unit = "inr".
 
-3. If commission is charged per kilogram,
-   use commission_unit = "inr_per_kg".
+OUTPUT FORMAT:
 
-4. If commission is charged per quintal,
-   use commission_unit = "inr_per_quintal".
+Return ONLY one valid JSON object.
 
-5. Never convert percentages into rupee amounts.
-   Never invent missing commission information.
+Do not return Markdown.
+Do not use ```json code fences.
+Do not add explanations before or after the JSON.
 
-Rules:
+
+Use this exact structure:
+
+{
+    "buyer_name": null,
+    "crop": null,
+    "price": null,
+    "price_unit": null,
+    "grading_deduction_percent": null,
+
+    "commission_amount": null,
+    "commission_unit": null,
+
+    "transport_amount": null,
+    "transport_unit": null,
+
+    "loading_unloading_amount": null,
+    "loading_unloading_unit": null,
+
+    "other_costs_amount": null,
+    "other_costs_unit": null
+}
+
+
+EXTRACTION RULES:
+
+PRICE UNIT:
+Allowed values:
+- kg
+- quintal
+- tonne
+
+Examples:
+"Rs. 19 per Kg" means price = 19 and price_unit = "kg".
+
+GRADING:
+Extract the numeric percentage only.
+
+Example:
+"5%" means grading_deduction_percent = 5.
+
+EXPENSE UNITS:
+
+Allowed values:
+- inr
+- inr_per_kg
+- inr_per_quintal
+
+COMMISSION:
+If commission is expressed as a percentage:
+- Extract its numeric value.
+- Set commission_unit = "percent".
+
+Example:
+"Commission: 2%" means:
+commission_amount = 2
+commission_unit = "percent".
+
+If commission is a fixed amount:
+- Use commission_unit = "inr".
+
+If charged per kilogram:
+- Use commission_unit = "inr_per_kg".
+
+If charged per quintal:
+- Use commission_unit = "inr_per_quintal".
+
+TRANSPORT, LOADING AND OTHER COSTS:
+
+Preserve the original units.
+
+Examples:
+"Transport: Rs. 0.50/kg"
+means:
+transport_amount = 0.50
+transport_unit = "inr_per_kg".
+
+"Loading: Rs. 500"
+means:
+loading_unloading_amount = 500
+loading_unloading_unit = "inr".
+
+MISSING INFORMATION:
+
 - Never invent missing values.
-- Return null for missing information.
-- If an expense is explicitly marked Not Applicable, return amount 0 and unit inr.
-- Preserve the original expense unit.
-- Do not perform calculations.
-    """
+- Return null when information is unavailable.
+- If explicitly marked Not Applicable, return amount = 0 and unit = "inr".
+- Never perform calculations.
+- Never convert percentages into rupee amounts.
+- Return numeric values as JSON numbers, not strings.
+"""
 
     # Send image to Nexus
     response = client.chat.completions.create(
-        model="gpt-5-nano",
-        messages=[{
-            "role":
-            "user",
-            "content": [{
-                "type": "text",
-                "text": prompt
-            }, {
-                "type": "image_url",
-                "image_url": {
-                    "url": f"data:{mime_type};base64,{image_data}"
-                }
-            }]
-        }])
+        model="gemma-4-e2b",
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": prompt
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": (
+                                f"data:{mime_type};base64,{image_data}"
+                            )
+                        }
+                    }
+                ]
+            }
+        ]
+    )
 
-    return response.choices[0].message.content
+    # Get AI response
+    raw_response = response.choices[0].message.content
+
+    if not raw_response:
+        raise ValueError(
+            "AI returned an empty quotation extraction response."
+        )
+
+    return raw_response

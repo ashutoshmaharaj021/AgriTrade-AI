@@ -796,88 +796,182 @@ elif page == "Add Offers":
 
     with tab_manual:
         st.markdown("#### Enter a buyer or mandi offer")
-        st.caption("Use this form for mandi bulletin prices or offers received directly from buyers.")
+        st.caption(
+            "Use this form for mandi bulletin prices or offers received directly from buyers."
+        )
 
-        with st.form("manual_offer_form"):
-            st.markdown("**Offer details**")
-            m1, m2 = st.columns(2)
-            with m1:
-                offer_name = st.text_input("Buyer / mandi name")
-                crop = st.text_input("Crop name", value="Onion")
-                quantity = st.number_input("Available quantity", min_value=0.01, value=12.0)
-                quantity_unit = st.selectbox("Quantity unit", ["tonne", "quintal", "kg"])
-            with m2:
-                offer_id = st.text_input("Offer ID", value=f"OFFER_{len(st.session_state.offers) + 1}")
-                price = st.number_input("Offered price (₹)", min_value=0.0, value=1850.0)
-                price_unit = st.selectbox("Price unit", ["quintal", "kg", "tonne"])
-                distance = st.number_input("Distance (km)", min_value=0.0, value=0.0)
+        st.markdown("**Offer details**")
 
-            grading_known = st.checkbox("Grading deduction is known")
-            grading = None
-            if grading_known:
-                grading = st.number_input("Grading deduction (%)", min_value=0.0, max_value=100.0, value=0.0)
+        m1, m2 = st.columns(2)
 
-            st.markdown("**Cost information**")
-            st.caption("Tick a cost only when you know its total amount for this quantity. Unticked costs remain unknown.")
-            cost_fields = [
-                ("commission_inr", "Commission"),
-                ("transport_inr", "Transport"),
-                ("loading_unloading_inr", "Loading / unloading"),
-                ("other_costs_inr", "Other costs"),
-            ]
-            cost_columns = st.columns(4)
-            cost_values = {}
-            for index, (field, label) in enumerate(cost_fields):
-                with cost_columns[index]:
-                    known = st.checkbox(f"{label} known", key=f"manual_{field}_known")
-                    if known:
-                        cost_values[field] = st.number_input(
-                            f"{label} total (₹)",
-                            min_value=0.0,
-                            value=0.0,
-                            key=f"manual_{field}_amount",
-                        )
-                    else:
-                        cost_values[field] = None
+        with m1:
+            offer_name = st.text_input("Buyer / mandi name")
+            crop = st.text_input("Crop name", value="Onion")
+            quantity = st.number_input(
+                "Available quantity",
+                min_value=0.01,
+                value=12.0
+            )
+            quantity_unit = st.selectbox(
+                "Quantity unit",
+                ["tonne", "quintal", "kg"]
+            )
 
-            manual_submitted = st.form_submit_button("＋ Add selling offer", type="primary", use_container_width=True)
+        with m2:
+            offer_id = st.text_input(
+                "Offer ID",
+                value=f"OFFER_{len(st.session_state.offers) + 1}"
+            )
+            price = st.number_input(
+                "Offered price (₹)",
+                min_value=0.0,
+                value=1850.0
+            )
+            price_unit = st.selectbox(
+                "Price unit",
+                ["quintal", "kg", "tonne"]
+            )
+            distance = st.number_input(
+                "Distance (km)",
+                min_value=0.0,
+                value=0.0
+            )
 
-            if manual_submitted:
-                try:
-                    if not offer_name.strip():
-                        raise ValueError("Please enter the buyer or mandi name.")
-                    if not crop.strip():
-                        raise ValueError("Please enter the crop name.")
+        st.markdown("**Grading information**")
 
-                    new_offer = OfferInput(
-                        offer_id=offer_id.strip() or f"OFFER_{len(st.session_state.offers) + 1}",
-                        offer_name=offer_name.strip(),
-                        crop=crop.strip(),
-                        quantity=Decimal(str(quantity)),
-                        quantity_unit=quantity_unit,
-                        price=Decimal(str(price)),
-                        price_unit=price_unit,
-                        grading_deduction_percent=None if grading is None else Decimal(str(grading)),
-                        commission_inr=None if cost_values["commission_inr"] is None else Decimal(str(cost_values["commission_inr"])),
-                        transport_inr=None if cost_values["transport_inr"] is None else Decimal(str(cost_values["transport_inr"])),
-                        loading_unloading_inr=None if cost_values["loading_unloading_inr"] is None else Decimal(str(cost_values["loading_unloading_inr"])),
-                        other_costs_inr=None if cost_values["other_costs_inr"] is None else Decimal(str(cost_values["other_costs_inr"])),
-                        distance_km=Decimal(str(distance)),
-                        sources={
-                            "price": SourceReference(
-                                source_type="manual",
-                                source_name="Manual user entry",
-                            )
-                        },
+        grading_known = st.checkbox(
+            "Grading deduction is known",
+            key="manual_grading_known"
+        )
+
+        grading = None
+
+        if grading_known:
+            grading = st.number_input(
+                "Grading deduction (%)",
+                min_value=0.0,
+                max_value=100.0,
+                value=0.0,
+                key="manual_grading_amount"
+            )
+
+        st.markdown("**Cost information**")
+
+        st.caption(
+            "Tick a cost only when you know its total amount for this quantity. "
+            "Unticked costs remain unknown."
+        )
+
+        cost_fields = [
+            ("commission_inr", "Commission"),
+            ("transport_inr", "Transport"),
+            ("loading_unloading_inr", "Loading / unloading"),
+            ("other_costs_inr", "Other costs"),
+        ]
+
+        cost_columns = st.columns(4)
+        cost_values = {}
+
+        for index, (field, label) in enumerate(cost_fields):
+
+            with cost_columns[index]:
+
+                known = st.checkbox(
+                    f"{label} known",
+                    key=f"manual_{field}_known"
+                )
+
+                if known:
+                    cost_values[field] = st.number_input(
+                        f"{label} total (₹)",
+                        min_value=0.0,
+                        value=0.0,
+                        key=f"manual_{field}_amount"
                     )
-                    st.session_state.offers.append(new_offer)
-                    st.session_state.comparison_result = None
-                    st.session_state.page_nav = "My Offers"
-                    
-                    st.success(f"{offer_name} was added successfully.")
-                    st.rerun()
-                except Exception as error:
-                    st.error(f"Unable to add offer: {error}")
+                else:
+                    cost_values[field] = None
+
+        manual_submitted = st.button(
+            "＋ Add selling offer",
+            type="primary",
+            use_container_width=True,
+            key="manual_add_offer_button"
+        )
+
+        if manual_submitted:
+
+            try:
+                if not offer_name.strip():
+                    raise ValueError(
+                        "Please enter the buyer or mandi name."
+                    )
+
+                if not crop.strip():
+                    raise ValueError(
+                        "Please enter the crop name."
+                    )
+
+                new_offer = OfferInput(
+                    offer_id=offer_id.strip() or
+                    f"OFFER_{len(st.session_state.offers) + 1}",
+
+                    offer_name=offer_name.strip(),
+                    crop=crop.strip(),
+
+                    quantity=Decimal(str(quantity)),
+                    quantity_unit=quantity_unit,
+
+                    price=Decimal(str(price)),
+                    price_unit=price_unit,
+
+                    grading_deduction_percent=(
+                        None if grading is None
+                        else Decimal(str(grading))
+                    ),
+
+                    commission_inr=(
+                        None if cost_values["commission_inr"] is None
+                        else Decimal(str(cost_values["commission_inr"]))
+                    ),
+
+                    transport_inr=(
+                        None if cost_values["transport_inr"] is None
+                        else Decimal(str(cost_values["transport_inr"]))
+                    ),
+
+                    loading_unloading_inr=(
+                        None if cost_values["loading_unloading_inr"] is None
+                        else Decimal(str(cost_values["loading_unloading_inr"]))
+                    ),
+
+                    other_costs_inr=(
+                        None if cost_values["other_costs_inr"] is None
+                        else Decimal(str(cost_values["other_costs_inr"]))
+                    ),
+
+                    distance_km=Decimal(str(distance)),
+
+                    sources={
+                        "price": SourceReference(
+                            source_type="manual",
+                            source_name="Manual user entry",
+                        )
+                    },
+                )
+
+                st.session_state.offers.append(new_offer)
+                st.session_state.comparison_result = None
+
+                st.session_state.page_nav = "My Offers"
+
+                st.success(
+                    f"{offer_name} was added successfully."
+                )
+
+                st.rerun()
+
+            except Exception as error:
+                st.error(f"Unable to add offer: {error}")
 
 
 # ============================================================

@@ -1,3 +1,4 @@
+//this file contains the security and robustness evaluation test cases for the AgriTrade AI system. Each test case includes an ID, name, category, priority, input data, and the expected result. The test cases cover various security aspects such as prompt injection, data integrity, input validation, output security, secret protection, file validation, and AI output validation.
 {
   "project": "AgriTrade AI",
   "evaluation_type": "security",

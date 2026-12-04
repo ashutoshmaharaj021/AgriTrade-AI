@@ -8,7 +8,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from backend.quote_service import process_quotation
+from backend.quote_service import process_quotation, process_text_quotation
 from backend.quote_parser import ExtractedQuote
 from backend.quotation_offer_service import quotation_to_offer
 from backend.data_models import OfferInput, SourceReference
@@ -655,6 +655,46 @@ elif page == "Add Offers":
                         if temp_path and os.path.exists(temp_path):
                             os.remove(temp_path)
 
+        st.markdown("---")
+        st.markdown("#### Or paste quotation text")
+        st.caption(
+            "Paste the buyer's quotation, price bulletin, or offer details below. "
+            "AI will extract the same fields as it does from an uploaded image."
+        )
+
+        quotation_text = st.text_area(
+            "Quotation text",
+            height=180,
+            placeholder=(
+                "Buyer: Sharma Traders\n"
+                "Crop: Onion\n"
+                "Price: Rs. 19 per kg\n"
+                "Grading Deduction: 5%\n"
+                "Commission: 2%\n"
+                "Transport: Rs. 500\n"
+                "Loading and Unloading: Rs. 200"
+            ),
+            key="quotation_text_input",
+        )
+
+        if st.button(
+            "✨ Extract from text",
+            type="primary",
+            use_container_width=True,
+            key="extract_text_quotation_button",
+        ):
+            if not quotation_text.strip():
+                st.warning("Please paste the quotation text first.")
+            else:
+                try:
+                    with st.spinner("AI is extracting quotation details..."):
+                        quote = process_text_quotation(quotation_text)
+                        st.session_state.extracted_quote = quote.model_dump()
+                    st.success("Text extraction completed. Please verify every value below.")
+                    st.rerun()
+                except Exception as error:
+                    st.error(f"Text quotation processing failed: {error}")
+
         if st.session_state.extracted_quote:
             quote_data = st.session_state.extracted_quote
             st.markdown("---")
@@ -998,8 +1038,37 @@ elif page == "My Offers":
                       use_container_width=True, on_click=go_to, args=("Add Offers",))
     else:
         section_title("🧾", f"{len(offers)} offer(s) in your workspace")
+
+        # Reuse the existing decision/calculation service so the values shown
+        # here stay consistent with the Compare & Decide page.
+        offer_results_by_id = {}
+        try:
+            offers_evaluation = compare_all_offers(offers)
+
+            evaluated_offers = (
+                offers_evaluation.get("ranked_offers", [])
+                + offers_evaluation.get("incomplete_offers", [])
+            )
+
+            offer_results_by_id = {
+                str(result.get("offer_id")): result
+                for result in evaluated_offers
+                if result.get("offer_id") is not None
+            }
+        except Exception as error:
+            st.warning(
+                "Financial figures could not be calculated for this table. "
+                f"Please open Compare & Decide to review the calculation. Details: {error}"
+            )
+
         rows = []
         for offer in offers:
+            calculation = offer_results_by_id.get(str(offer.offer_id), {})
+
+            gross_realisation = calculation.get("gross_realisation")
+            total_deductions = calculation.get("total_deductions")
+            net_realisation = calculation.get("net_realisation")
+
             rows.append(
                 [
                     offer.offer_name,
@@ -1009,12 +1078,28 @@ elif page == "My Offers":
                     f"₹{offer.price} / {offer.price_unit}",
                     f"{offer.distance_km} km" if offer.distance_km is not None else "Not specified",
                     f"{offer.grading_deduction_percent}%" if offer.grading_deduction_percent is not None else "Unknown",
+                    money(gross_realisation),
+                    money(total_deductions),
+                    money(net_realisation),
                 ]
             )
+
         html_table(
-            ["Buyer / Mandi", "Offer ID", "Crop", "Quantity", "Price", "Distance", "Grading"],
+            [
+                "Buyer / Mandi",
+                "Offer ID",
+                "Crop",
+                "Quantity",
+                "Price",
+                "Distance",
+                "Grading",
+                "Gross realisation",
+                "Total deductions",
+                "Net realisation",
+            ],
             rows,
-            strong_cols=(4,),
+            num_cols=(7, 8, 9),
+            strong_cols=(4, 7, 9),
         )
 
         section_title("⚙️", "Offer actions")

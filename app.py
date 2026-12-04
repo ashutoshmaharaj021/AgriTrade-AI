@@ -13,6 +13,7 @@ from backend.quote_parser import ExtractedQuote
 from backend.quotation_offer_service import quotation_to_offer
 from backend.data_models import OfferInput, SourceReference
 from backend.decision_service import compare_all_offers
+from backend.offer_repository import initialize_database, load_offers, save_offer, delete_offer, clear_all_offers
 
 
 # ============================================================
@@ -314,13 +315,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 # ============================================================
-# SESSION STATE
+# DATABASE + SESSION STATE
 # ============================================================
 
+# Create database and offers table if they don't exist.
+initialize_database()
+
+# Load saved offers when a new Streamlit session starts.
 if "offers" not in st.session_state:
-    st.session_state.offers = []
+    st.session_state.offers = load_offers()
 
 if "extracted_quote" not in st.session_state:
     st.session_state.extracted_quote = None
@@ -342,6 +346,18 @@ esc = html.escape
 def go_to(destination):
     st.session_state.page_nav = destination
 
+def next_offer_id(prefix):
+    existing_ids = {
+        str(offer.offer_id)
+        for offer in st.session_state.offers
+    }
+
+    counter = 1
+
+    while f"{prefix}_{counter}" in existing_ids:
+        counter += 1
+
+    return f"{prefix}_{counter}"
 
 def optional_decimal(value):
     value = str(value).strip()
@@ -822,8 +838,9 @@ elif page == "Add Offers":
                             quote=verified_quote,
                             quantity=Decimal(str(quote_quantity)),
                             quantity_unit=quote_quantity_unit,
-                            offer_id=f"QUOTE_{len(st.session_state.offers) + 1}",
+                            offer_id=next_offer_id("QUOTE")
                         )
+                        save_offer(new_offer)
                         st.session_state.offers.append(new_offer)
                         st.session_state.extracted_quote = None
                         st.session_state.comparison_result = None
@@ -845,6 +862,10 @@ elif page == "Add Offers":
         m1, m2 = st.columns(2)
 
         with m1:
+            offer_id = st.text_input(
+    "Offer ID",
+    value=next_offer_id("OFFER")
+)
             offer_name = st.text_input("Buyer / mandi name")
             crop = st.text_input("Crop name", value="Onion")
             quantity = st.number_input(
@@ -860,8 +881,9 @@ elif page == "Add Offers":
         with m2:
             offer_id = st.text_input(
                 "Offer ID",
-                value=f"OFFER_{len(st.session_state.offers) + 1}"
-            )
+                value=next_offer_id("OFFER"),
+                key="manual_offer_id_input"
+        )
             price = st.number_input(
                 "Offered price (₹)",
                 min_value=0.0,
@@ -998,7 +1020,7 @@ elif page == "Add Offers":
                         )
                     },
                 )
-
+                save_offer(new_offer)
                 st.session_state.offers.append(new_offer)
                 st.session_state.comparison_result = None
 
@@ -1107,17 +1129,23 @@ elif page == "My Offers":
         selected_remove = st.selectbox("Select an offer to remove", list(remove_options.keys()))
         r1, r2 = st.columns([1, 3])
         with r1:
-            if st.button("Remove selected offer", type="primary", use_container_width=True):
-                index = remove_options[selected_remove]
-                removed = st.session_state.offers.pop(index)
-                st.session_state.comparison_result = None
-                st.success(f"Removed {removed.offer_name}.")
-                st.rerun()
+            if st.button("Remove Selected Offer"):
+                if selected_offer_index is not None:
+                    removed = st.session_state.offers[selected_offer_index]
+                    delete_offer(removed.offer_id)
+                    st.session_state.offers.pop(selected_offer_index)
+                    st.success("Offer removed successfully!")
+                    st.rerun()
         with r2:
-            if st.button("Clear all offers", use_container_width=True):
-                st.session_state.offers = []
-                st.session_state.comparison_result = None
-                st.rerun()
+           if st.button("Clear all offers", use_container_width=True):
+                # Permanently delete all saved offers.
+            clear_all_offers()
+
+    # Clear current session.
+            st.session_state.offers = []
+            st.session_state.comparison_result = None
+
+    st.rerun()
 
 
 # ============================================================

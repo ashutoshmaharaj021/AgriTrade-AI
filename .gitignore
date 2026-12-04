@@ -6,3 +6,7 @@ __pycache__/
 .DS_Store
 .streamlit
 
+# AgriTrade AI local database
+agritrade.db
+agritrade.db-shm
+agritrade.db-wal

@@ -860,12 +860,12 @@ elif page == "Add Offers":
         st.markdown("**Offer details**")
 
         m1, m2 = st.columns(2)
-
         with m1:
             offer_id = st.text_input(
-    "Offer ID",
-    value=next_offer_id("OFFER")
-)
+                "Offer ID",
+                value=next_offer_id("OFFER"),
+                key="manual_offer_id_input"
+            )
             offer_name = st.text_input("Buyer / mandi name")
             crop = st.text_input("Crop name", value="Onion")
             quantity = st.number_input(
@@ -883,7 +883,7 @@ elif page == "Add Offers":
                 "Offer ID",
                 value=next_offer_id("OFFER"),
                 key="manual_offer_id_input"
-        )
+            )
             price = st.number_input(
                 "Offered price (₹)",
                 min_value=0.0,
@@ -1127,25 +1127,24 @@ elif page == "My Offers":
         section_title("⚙️", "Offer actions")
         remove_options = {f"{o.offer_id} — {o.offer_name}": i for i, o in enumerate(offers)}
         selected_remove = st.selectbox("Select an offer to remove", list(remove_options.keys()))
+        selected_offer_index = remove_options.get(selected_remove)
         r1, r2 = st.columns([1, 3])
         with r1:
-            if st.button("Remove Selected Offer"):
-                if selected_offer_index is not None:
+                if st.button("Remove Selected Offer"):
+                    selected_offer_index = remove_options[selected_remove]
                     removed = st.session_state.offers[selected_offer_index]
                     delete_offer(removed.offer_id)
                     st.session_state.offers.pop(selected_offer_index)
+                    st.session_state.comparison_result = None
                     st.success("Offer removed successfully!")
                     st.rerun()
         with r2:
-           if st.button("Clear all offers", use_container_width=True):
-                # Permanently delete all saved offers.
-            clear_all_offers()
-
-    # Clear current session.
-            st.session_state.offers = []
-            st.session_state.comparison_result = None
-
-    st.rerun()
+            if st.button("Clear all offers", use_container_width=True):
+                clear_all_offers()
+                st.session_state.offers = []
+                st.session_state.comparison_result = None
+                st.success("All offers cleared successfully!")
+                st.rerun()
 
 
 # ============================================================

@@ -2,11 +2,12 @@
 .venv/
 __pycache__/
 *.py[cod]
-.streamlit/secrets.toml
 .DS_Store
-.streamlit
 
-# AgriTrade AI local database
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Local SQLite database
 agritrade.db
 agritrade.db-shm
 agritrade.db-wal

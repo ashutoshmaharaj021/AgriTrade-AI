@@ -197,7 +197,7 @@ Test specifications should not be interpreted as proof that every test has passe
 
 The application is designed for deployment using Streamlit Community Cloud.
 
-**Live Application:** [Add your deployment URL after successful deployment]
+**Live Application:** https://agritrade-ai.streamlit.app/
 
 **GitHub Repository:**  
 https://github.com/ashutoshmaharaj021/AgriTrade-AI

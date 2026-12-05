@@ -214,12 +214,6 @@ Note: The current SQLite implementation is intended for prototype use. Reliable 
 - User authentication and role management.
 - Improved quotation verification and audit trails.
 
-## 👨‍💻 Project Developer
-
-**Ashutosh Maharaj**
-
-GitHub: [ashutoshmaharaj021](https://github.com/ashutoshmaharaj021)
-
 ---
 
 *AgriTrade AI — Making agricultural selling decisions more transparent through AI and data-driven analysis.*

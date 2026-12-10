@@ -864,7 +864,7 @@ elif page == "Add Offers":
             offer_id = st.text_input(
                 "Offer ID",
                 value=next_offer_id("OFFER"),
-                key="manual_offer_id_input"
+                key="manual_offer_id_input_1"
             )
             offer_name = st.text_input("Buyer / mandi name")
             crop = st.text_input("Crop name", value="Onion")
@@ -882,7 +882,7 @@ elif page == "Add Offers":
             offer_id = st.text_input(
                 "Offer ID",
                 value=next_offer_id("OFFER"),
-                key="manual_offer_id_input"
+                key="manual_offer_id_input_2"
             )
             price = st.number_input(
                 "Offered price (₹)",

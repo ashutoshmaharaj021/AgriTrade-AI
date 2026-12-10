@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field, ValidationError
 class ExtractedQuote(BaseModel):
 
     buyer_name: Optional[str] = None
-
     crop: Optional[str] = None
 
     price: Optional[Decimal] = Field(default=None, ge=0)
@@ -79,10 +78,17 @@ class ExtractedQuote(BaseModel):
     ] = None
 
 
+# -----------------------------------------
+# PRICE UNIT NORMALIZATION
+# -----------------------------------------
+
 def normalize_price_unit(unit):
 
     if unit is None:
         return None
+
+    if not isinstance(unit, str):
+        return unit
 
     unit = unit.lower().strip()
 
@@ -108,11 +114,99 @@ def normalize_price_unit(unit):
     return unit_mapping.get(unit, unit)
 
 
+# -----------------------------------------
+# EXPENSE UNIT NORMALIZATION
+# -----------------------------------------
+
+def normalize_expense_unit(unit):
+
+    if unit is None:
+        return None
+
+    if not isinstance(unit, str):
+        return unit
+
+    unit = unit.lower().strip()
+
+    unit_mapping = {
+        "inr": "inr",
+        "rs": "inr",
+        "₹": "inr",
+        "rupees": "inr",
+
+        "kg": "inr_per_kg",
+        "/kg": "inr_per_kg",
+        "per kg": "inr_per_kg",
+        "rs/kg": "inr_per_kg",
+        "₹/kg": "inr_per_kg",
+
+        "quintal": "inr_per_quintal",
+        "qtl": "inr_per_quintal",
+        "/quintal": "inr_per_quintal",
+        "per quintal": "inr_per_quintal",
+        "rs/quintal": "inr_per_quintal",
+        "₹/quintal": "inr_per_quintal",
+
+        "percent": "percent",
+        "%": "percent",
+        "percentage": "percent"
+    }
+
+    not_applicable_values = {
+        "not applicable",
+        "n/a",
+        "na",
+        "not applicable."
+    }
+
+    if unit in not_applicable_values:
+        return "inr"
+
+    return unit_mapping.get(unit, unit)
+
+
+# -----------------------------------------
+# NORMALIZE EXPENSE FIELDS
+# -----------------------------------------
+
+def normalize_expense_fields(data):
+
+    expense_fields = [
+        ("commission_amount", "commission_unit"),
+        ("transport_amount", "transport_unit"),
+        ("loading_unloading_amount", "loading_unloading_unit"),
+        ("other_costs_amount", "other_costs_unit")
+    ]
+
+    for amount_field, unit_field in expense_fields:
+
+        unit = data.get(unit_field)
+
+        if isinstance(unit, str):
+
+            normalized_unit = normalize_expense_unit(unit)
+
+            if normalized_unit == "inr" and unit.strip().lower() in {
+                "not applicable",
+                "n/a",
+                "na",
+                "not applicable."
+            }:
+                data[amount_field] = 0
+
+            data[unit_field] = normalized_unit
+
+    return data
+
+
+# -----------------------------------------
+# JSON RESPONSE CLEANING
+# -----------------------------------------
+
 def clean_json_response(raw_response):
 
-    # If the response is already a dictionary
     if isinstance(raw_response, dict):
-        return raw_response
+        return raw_response.copy()
 
     if not isinstance(raw_response, str):
         raise ValueError(
@@ -124,7 +218,6 @@ def clean_json_response(raw_response):
     if not cleaned_response:
         raise ValueError("AI returned an empty response.")
 
-    # Remove Markdown code fences
     cleaned_response = re.sub(
         r"^```(?:json)?\s*",
         "",
@@ -138,13 +231,11 @@ def clean_json_response(raw_response):
         cleaned_response
     )
 
-    # First attempt: normal JSON parsing
     try:
         extracted_data = json.loads(cleaned_response)
 
     except json.JSONDecodeError:
 
-        # Try extracting the JSON object from surrounding text
         start = cleaned_response.find("{")
         end = cleaned_response.rfind("}")
 
@@ -161,9 +252,8 @@ def clean_json_response(raw_response):
         except json.JSONDecodeError as error:
             raise ValueError(
                 f"AI returned invalid JSON: {error}"
-            )
+            ) from error
 
-    # Handle double-encoded JSON strings
     if isinstance(extracted_data, str):
 
         try:
@@ -172,7 +262,7 @@ def clean_json_response(raw_response):
         except json.JSONDecodeError as error:
             raise ValueError(
                 f"AI returned a JSON string instead of an object: {error}"
-            )
+            ) from error
 
     if not isinstance(extracted_data, dict):
         raise ValueError(
@@ -183,19 +273,26 @@ def clean_json_response(raw_response):
     return extracted_data
 
 
+# -----------------------------------------
+# MAIN QUOTATION PARSER
+# -----------------------------------------
+
 def parse_quote_response(raw_response):
 
-    # Clean and decode AI response
     extracted_data = clean_json_response(raw_response)
 
     try:
 
         # Normalize price unit
         if "price_unit" in extracted_data:
-
             extracted_data["price_unit"] = normalize_price_unit(
                 extracted_data["price_unit"]
             )
+
+        # Normalize all expense units
+        extracted_data = normalize_expense_fields(
+            extracted_data
+        )
 
         # Validate extracted quotation
         validated_quote = ExtractedQuote.model_validate(
@@ -206,6 +303,6 @@ def parse_quote_response(raw_response):
 
         raise ValueError(
             f"Quotation validation failed: {error}"
-        )
+        ) from error
 
     return validated_quote
